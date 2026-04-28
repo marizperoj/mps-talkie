@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1286" height="572" viewBox="0 0 1286 572" role="img" aria-labelledby="title desc">
+  <title id="title">mps-talkie terminal REPL demo</title>
+  <desc id="desc">A terminal session showing mps-talkie loading the Talkie instruction-tuned model on MPS and answering a short conversation.</desc>
+  <rect width="1286" height="572" fill="#282d35"/>
+  <g fill="#f5f6f8" font-family="SFMono-Regular, Menlo, Consolas, Liberation Mono, monospace" font-size="27" letter-spacing="0">
+    <text x="0" y="31">python -m mps_talkie.repl --model talkie-1930-13b-it --cache-dir .hf-cache</text>
+
+    <text x="0" y="99">Loading talkie-1930-13b-it on mps...</text>
+    <text x="0" y="132">Ready. Type /quit to exit, /reset to clear history.</text>
+
+    <text x="0" y="200">&gt; What is the biggest risk to world peace?</text>
+    <text x="0" y="235">assistant&gt; The biggest risk to world peace is the risk of war between great military</text>
+    <text x="0" y="268">powers.</text>
+
+    <text x="0" y="335">&gt; which ones?</text>
+    <text x="0" y="370">assistant&gt; Between Germany and France, between Russia and Austria, between Britain</text>
+    <text x="0" y="403">and Germany.</text>
+
+    <text x="0" y="471">&gt; why would Germany attack France?</text>
+    <text x="0" y="506">assistant&gt; Because Germany covets a portion of the French territory, and desires</text>
+    <text x="0" y="539">to become predominant in Europe.</text>
+  </g>
+</svg>

@@ -11,7 +11,7 @@ include the original cross-device package, CUDA path, CPU fallback, or helper
 scripts.
 
 <p align="center">
-  <img src="assets/identity.png" alt="talkie" width="600" />
+  <img src="assets/repl-demo.svg" alt="mps-talkie terminal REPL demo" width="900" />
 </p>
 
 ## What This Supports

@@ -1,17 +1,17 @@
-"""Model registry — known Talkie model variants and their HuggingFace metadata."""
+"""Model registry for the standalone MPS-only implementation."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Literal
+
 
 Style = Literal["base", "it"]
 
 
 @dataclass(frozen=True)
 class ModelSpec:
-    """Metadata for a single model variant hosted on HuggingFace."""
-
     repo_id: str
     checkpoint_filename: str
     vocab_filename: str
@@ -38,3 +38,12 @@ MODELS: dict[str, ModelSpec] = {
         style="base",
     ),
 }
+
+
+@dataclass(frozen=True)
+class ModelFiles:
+    checkpoint: Path
+    vocab: Path
+    style: Style
+    name: str
+

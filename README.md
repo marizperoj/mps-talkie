@@ -1,114 +1,139 @@
-# talkie - a 13B vintage language model from 1930
+# mps-talkie
+
+Apple Silicon MPS-only inference for the Talkie 13B model family.
+
+This repository now keeps only the standalone `mps_talkie` implementation. It
+does not include the original cross-device `talkie` package, CUDA path, CPU
+fallback, or helper scripts.
 
 <p align="center">
   <img src="assets/identity.png" alt="talkie" width="600" />
 </p>
 
-`talkie` is an inference library for the talkie 13B language model family developed by Alec Radford, Nick Levine, and David Duvenaud.
+## What This Supports
 
-`talkie-1930-13b-base` is a 13b language model trained on pre-1931 English-language text.
+- Apple Silicon MPS only.
+- PyTorch `bfloat16` weights and activations on `mps`.
+- CPU only as a temporary checkpoint loading location.
+- Hugging Face model download/cache resolution.
+- Single-prompt generation.
+- Terminal REPL chat for the instruction-tuned model.
 
-`talkie-1930-13b-it` has been instruction-tuned using a novel instruction-following dataset built from pre-1931 reference works including etiquette manuals, letter-writing manuals, encyclopedias, and poetry collections. It has also undergone reinforcement learning using online DPO to improve instruction-following capabilities. 
+## Requirements
 
-We also provide a 'modern' base model, `talkie-web-13b-base`, with the same architecture and training FLOPs as `talkie-1930`, but trained on FineWeb, to allow for controlled comparisons between modern and vintage models. Note that we need to be careful about the claims we make contrasting the behavior and capabilities of the models, because temporal coverage is not the only difference in the pretraining corpora. For example, the distribution of subject matters differs significantly. 
+- macOS on Apple Silicon.
+- Python >= 3.11.
+- PyTorch with `torch.backends.mps.is_available() == True`.
+- Enough unified memory for a 13B model.
+- Around 26 GB of disk space for `talkie-1930-13b-it`.
 
-See our [blog post](https://talkie-lm.com/) for details.
+## Setup
 
-This package provides a simple Python API and CLI to download models from HuggingFace and run inference.
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip setuptools wheel
+python -m pip install -e .
+```
+
+If you already have the local environment from earlier work:
+
+```bash
+source .venv/bin/activate
+```
+
+## Model Cache
+
+The examples below use a project-local Hugging Face cache:
+
+```bash
+--cache-dir .hf-cache
+```
+
+If the model is already downloaded there, the loader reuses it. If not, Hugging
+Face Hub downloads it on first use.
+
+You can also point directly at a snapshot folder containing both files:
+
+```text
+rl-refined.pt
+vocab.txt
+```
+
+## Terminal Chat REPL
+
+```bash
+python -m mps_talkie.repl \
+  --model talkie-1930-13b-it \
+  --cache-dir .hf-cache
+```
+
+Inside the REPL:
+
+```text
+/reset
+/quit
+```
+
+## One-Shot CLI
+
+```bash
+python -m mps_talkie.chat \
+  --model talkie-1930-13b-it \
+  --cache-dir .hf-cache \
+  --prompt "Hello" \
+  --max-tokens 64
+```
+
+Installed console scripts are also available after `pip install -e .`:
+
+```bash
+mps-talkie --model talkie-1930-13b-it --cache-dir .hf-cache --prompt "Hello"
+mps-talkie-repl --model talkie-1930-13b-it --cache-dir .hf-cache
+```
+
+## Python API
+
+```python
+from mps_talkie import load_model
+
+model = load_model("talkie-1930-13b-it", cache_dir=".hf-cache")
+print(model.generate("Hello", max_tokens=64))
+```
+
+For multi-turn terminal chat, prefer the REPL because it keeps history and
+formats the instruction-tuned chat template.
 
 ## Models
 
-| Name | HuggingFace | Style | Description |
-|------|-------------|-------|-------------|
-| `talkie-1930-13b-base` | [talkie-lm/talkie-1930-13b-base](https://huggingface.co/talkie-lm/talkie-1930-13b-base) | Base | 1930-era base language model |
-| `talkie-1930-13b-it` | [talkie-lm/talkie-1930-13b-it](https://huggingface.co/talkie-lm/talkie-1930-13b-it) | IT | 1930-era instruction-tuned model |
-| `talkie-web-13b-base` | [talkie-lm/talkie-web-13b-base](https://huggingface.co/talkie-lm/talkie-web-13b-base) | Base | Same architecture as talkie-1930, but trained on FineWeb |
+| Name | Hugging Face | Style |
+| --- | --- | --- |
+| `talkie-1930-13b-it` | `talkie-lm/talkie-1930-13b-it` | Instruction-tuned |
+| `talkie-1930-13b-base` | `talkie-lm/talkie-1930-13b-base` | Base completion |
+| `talkie-web-13b-base` | `talkie-lm/talkie-web-13b-base` | Base completion |
 
-## Installation
+The REPL is intended for `talkie-1930-13b-it`.
 
-```bash
-git clone https://github.com/talkie-lm/talkie.git
-cd talkie
-uv sync
-```
+## Verification
 
-### Requirements
-
-- Python >= 3.11
-- PyTorch >= 2.1
-- CUDA GPU with >= 28 GB VRAM (bfloat16 inference)
-- ~26-50 GB disk space per model
-
-## Quick Start
-
-### Python API
-
-```python
-from talkie import Talkie
-
-# Load a base model (downloads from HuggingFace on first use)
-model = Talkie("talkie-1930-13b-base")
-
-# Generate a completion
-result = model.generate("If scientists discover life on other planets,", temperature=0.7, max_tokens=300)
-print(result.text)
-
-# Stream tokens
-for token in model.stream("The effects of the automobile on public morality have"):
-    print(token, end="", flush=True)
-```
-
-### Chat (instruction-tuned model)
-
-```python
-from talkie import Talkie, Message
-
-model = Talkie("talkie-1930-13b-it")
-
-# Single-turn
-result = model.generate("Write an essay predicting what life will be like in the year 1960.", max_tokens=600)
-print(result.text)
-
-# Multi-turn chat
-messages = [
-    Message(role="user", content="What were the causes of the French Revolution?"),
-]
-result = model.chat(messages, temperature=0.7)
-print(result.text)
-
-# Stream a chat reply
-messages.append(Message(role="assistant", content=result.text))
-messages.append(Message(role="user", content="Which of those causes was the most significant?"))
-for token in model.chat_stream(messages):
-    print(token, end="", flush=True)
-```
-
-### Pre-download models
-
-```python
-from talkie import download_model
-
-# Download before loading (useful for setup scripts)
-download_model("talkie-1930-13b-base")
-```
-
-## CLI
+Quick smoke command:
 
 ```bash
-# Generate text
-uv run talkie generate "Once upon a time" --model talkie-1930-13b-base -t 0.8
+python -m mps_talkie.chat \
+  --model talkie-1930-13b-it \
+  --cache-dir .hf-cache \
+  --prompt "Hello" \
+  --max-tokens 8 \
+  --temperature 0
+```
 
-# Interactive chat
-uv run talkie chat --model talkie-1930-13b-it
+Expected behavior: the model loads on MPS and prints normal text, not repeated
+symbols or NaNs.
 
-# Download a model
-uv run talkie download talkie-1930-13b-base
+If `pytest` is installed:
 
-# Download all models
-uv run talkie download all
-
-# List available models
-uv run talkie list
+```bash
+python -m pytest mps_talkie/tests -q
 ```
 
 ## License

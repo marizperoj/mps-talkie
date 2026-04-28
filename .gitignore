@@ -4,6 +4,7 @@ __pycache__/
 dist/
 build/
 .venv/
+.hf-cache/
 *.pt
 *.ckpt
 .env

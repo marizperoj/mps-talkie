@@ -2,9 +2,13 @@
 
 Apple Silicon MPS-only inference for the Talkie 13B model family.
 
-This repository now keeps only the standalone `mps_talkie` implementation. It
-does not include the original cross-device `talkie` package, CUDA path, CPU
-fallback, or helper scripts.
+This is an Apple Silicon-focused implementation built from the public Talkie
+release. The original Talkie project is
+[`talkie-lm/talkie`](https://github.com/talkie-lm/talkie), and the Talkie 13B
+models were developed by Alec Radford, Nick Levine, and David Duvenaud. This
+repository keeps only the standalone `mps_talkie` implementation; it does not
+include the original cross-device package, CUDA path, CPU fallback, or helper
+scripts.
 
 <p align="center">
   <img src="assets/identity.png" alt="talkie" width="600" />
@@ -42,8 +46,20 @@ If you already have the local environment from earlier work:
 source .venv/bin/activate
 ```
 
-## Model Cache
+## Downloading Models
 
+Talkie model weights are hosted by `talkie-lm` on Hugging Face. Start from the
+[Talkie 13B collection](https://huggingface.co/collections/talkie-lm/talkie-13b)
+to choose a model:
+
+| Model | Hugging Face page | Use |
+| --- | --- | --- |
+| `talkie-1930-13b-it` | [`talkie-lm/talkie-1930-13b-it`](https://huggingface.co/talkie-lm/talkie-1930-13b-it) | Recommended for chat / REPL |
+| `talkie-1930-13b-base` | [`talkie-lm/talkie-1930-13b-base`](https://huggingface.co/talkie-lm/talkie-1930-13b-base) | Base completion model |
+| `talkie-web-13b-base` | [`talkie-lm/talkie-web-13b-base`](https://huggingface.co/talkie-lm/talkie-web-13b-base) | Modern-text comparison model |
+
+You do not need a separate download command. The loader uses
+`huggingface_hub` and downloads the checkpoint plus `vocab.txt` on first use.
 The examples below use a project-local Hugging Face cache:
 
 ```bash
@@ -51,7 +67,19 @@ The examples below use a project-local Hugging Face cache:
 ```
 
 If the model is already downloaded there, the loader reuses it. If not, Hugging
-Face Hub downloads it on first use.
+Face Hub downloads it into that folder. For example, this loads
+`talkie-1930-13b-it` and downloads it to `.hf-cache` if needed:
+
+```bash
+python -m mps_talkie.chat \
+  --model talkie-1930-13b-it \
+  --cache-dir .hf-cache \
+  --prompt "Hello" \
+  --max-tokens 8
+```
+
+The first run may take a while because the instruction-tuned checkpoint is
+large. Later runs reuse the cached files.
 
 You can also point directly at a snapshot folder containing both files:
 
@@ -113,6 +141,14 @@ formats the instruction-tuned chat template.
 | `talkie-web-13b-base` | `talkie-lm/talkie-web-13b-base` | Base completion |
 
 The REPL is intended for `talkie-1930-13b-it`.
+
+## Original Project
+
+This repository is not the canonical Talkie implementation. For the original
+cross-device package, model details, and upstream reference code, see
+[`talkie-lm/talkie`](https://github.com/talkie-lm/talkie). The original README
+credits the Talkie 13B language model family to Alec Radford, Nick Levine, and
+David Duvenaud.
 
 ## Verification
 
